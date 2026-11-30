@@ -73,14 +73,20 @@ jobs:
     - name: IP
       run: sudo curl ifconfig.me
 
-    # 设置服务器时区为东八区 
+    # 设置服务器时区为东八区
     - name: Set time zone
       run: sudo timedatectl set-timezone 'Asia/Shanghai'
 
     # 检出
     - name: Checkout
       uses: actions/checkout@v2
-      
+
+    # 安装 libssl1.1（.NET 5 运行需要）
+    - name: Install libssl1.1
+      run: |
+        wget http://archive.ubuntu.com/ubuntu/pool/main/o/openssl/libssl1.1_1.1.1f-1ubuntu2_amd64.deb
+        sudo dpkg -i libssl1.1_1.1.1f-1ubuntu2_amd64.deb || sudo apt-get install -f -y
+
     # .Net 环境
     - name: Setup .NET
       uses: actions/setup-dotnet@v1
@@ -92,7 +98,7 @@ jobs:
       run: |
         cd ./src/Ray.BiliBiliTool.Console
         dotnet publish --configuration Release --self-contained false --output ./bin/Publish/net5-dependent
-       
+
     # 运行
     - name: Run APP
       run: |
